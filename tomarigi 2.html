@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>とまり木 — ちいさな珈琲店</title>
+
+<!-- iOS / PWA home screen -->
+<meta name="theme-color" content="#2a211c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="とまり木" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232a211c'/%3E%3Cg transform='translate(90 102)'%3E%3Cpath d='M-34-30 -46-58 -22-44Z' fill='%23b8b2ab'/%3E%3Cpath d='M34-30 46-58 22-44Z' fill='%23b8b2ab'/%3E%3Cellipse cx='0' cy='-6' rx='40' ry='38' fill='%23faf6ef'/%3E%3Cpath d='M-34-30 -40-50 -20-40Z' fill='%23faf6ef'/%3E%3Cpath d='M34-30 40-50 20-40Z' fill='%23faf6ef'/%3E%3Ccircle cx='-14' cy='-8' r='3.4' fill='%233b2f27'/%3E%3Ccircle cx='14' cy='-8' r='3.4' fill='%233b2f27'/%3E%3Cpath d='M-3-2 0 1 3-2' fill='none' stroke='%233b2f27' stroke-width='2.4' stroke-linecap='round'/%3E%3Cellipse cx='-21' cy='2' rx='6' ry='4' fill='%23f0c0b4' opacity='.6'/%3E%3Cellipse cx='21' cy='2' rx='6' ry='4' fill='%23f0c0b4' opacity='.6'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --wall:#2a211c;
+    --wall-soft:#372a22;
+    --wall-deep:#1f1814;
+    --paper:#f3e7d3;
+    --paper-edge:#e4d3b8;
+    --lamp:#e8a86a;
+    --lamp-soft:#f4cd95;
+    --moss:#9bb285;
+    --ink:#3b2f27;
+    --ink-soft:#6a5848;
+    --cream:#e9d8bf;
+    --cream-dim:#b39e85;
+    --cat-body:#faf6ef;
+    --cat-ear:#b8b2ab;
+    --cat-shade:#e7ddcf;
+    --radius:22px;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Zen Maru Gothic",system-ui,sans-serif;
+    color:var(--cream);
+    background:var(--wall-deep);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .klee{font-family:"Klee One",serif}
+
+  /* ── ambient room ── */
+  #room{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(120% 80% at 50% -8%, rgba(232,168,106,.30), transparent 55%),
+      radial-gradient(90% 70% at 50% 120%, rgba(0,0,0,.55), transparent 60%),
+      linear-gradient(180deg,#33271f 0%, #2a211c 45%, #1f1814 100%);
+    z-index:-2;
+  }
+  /* faint wood panel lines */
+  #room::after{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(90deg, transparent 0 78px, rgba(0,0,0,.10) 78px 80px);
+    opacity:.5; mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);
+  }
+  .dust{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
+  .dust i{position:absolute; width:3px; height:3px; border-radius:50%;
+    background:var(--lamp-soft); opacity:0; filter:blur(.4px);
+    animation:float linear infinite;}
+  @keyframes float{
+    0%{transform:translateY(20px); opacity:0}
+    15%{opacity:.5}
+    85%{opacity:.4}
+    100%{transform:translateY(-110vh); opacity:0}
+  }
+
+  .wrap{
+    position:relative; min-height:100%;
+    max-width:540px; margin:0 auto; padding:0 20px;
+    display:flex; flex-direction:column;
+  }
+
+  /* ── door screen ── */
+  #door{
+    min-height:100dvh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:30px; text-align:center;
+    padding:40px 0;
+  }
+  .sign{
+    position:relative; padding:26px 40px 30px; border-radius:14px;
+    background:linear-gradient(160deg,#3c2c20,#2c2017);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+    border:1px solid rgba(232,168,106,.25);
+  }
+  .sign::before,.sign::after{
+    content:""; position:absolute; top:-26px; width:2px; height:26px;
+    background:linear-gradient(var(--lamp),transparent);
+  }
+  .sign::before{left:30%} .sign::after{right:30%}
+  .sign small{display:block; letter-spacing:.5em; font-size:11px; color:var(--cream-dim); margin-bottom:8px; padding-left:.5em}
+  .sign h1{margin:0; font-size:46px; color:var(--lamp-soft); letter-spacing:.06em;
+    text-shadow:0 2px 18px rgba(232,168,106,.4)}
+  .sign .en{margin-top:6px; font-size:12px; letter-spacing:.4em; color:var(--cream-dim)}
+
+  .door-cat{transform:scale(.62); margin:-14px 0 -22px}
+  .knock{
+    font-family:"Klee One"; font-size:15px; color:var(--cream-dim);
+    line-height:1.9;
+  }
+  .enter{
+    appearance:none; border:none; cursor:pointer;
+    font-family:"Zen Maru Gothic"; font-weight:700; font-size:17px;
+    color:var(--ink); background:linear-gradient(170deg,var(--lamp-soft),var(--lamp));
+    padding:15px 40px; border-radius:40px;
+    box-shadow:0 10px 30px rgba(232,168,106,.4), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .enter:hover{transform:translateY(-2px)}
+  .enter:active{transform:translateY(1px) scale(.98)}
+  .bell{font-size:12px; color:var(--cream-dim); letter-spacing:.3em}
+
+  /* ── café main ── */
+  #cafe{display:none; padding:24px 0 120px; animation:fade .8s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(10px)}to{opacity:1}}
+
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+  .topbar .name{font-family:"Klee One"; font-size:15px; color:var(--cream-dim); letter-spacing:.15em}
+  .topbar .shelf-btn{
+    appearance:none; border:1px solid rgba(232,168,106,.3); background:rgba(0,0,0,.2);
+    color:var(--cream); font-family:"Zen Maru Gothic"; font-size:12.5px; font-weight:500;
+    padding:8px 14px; border-radius:30px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  }
+  .topbar .shelf-btn:hover{border-color:var(--lamp)}
+  .badge{background:var(--lamp); color:var(--ink); font-size:10px; font-weight:700;
+    min-width:17px; height:17px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px}
+
+  .counter{
+    margin-top:8px; padding:26px 22px 30px; text-align:center; position:relative;
+    background:
+      radial-gradient(80% 90% at 50% 0%, rgba(232,168,106,.16), transparent 60%);
+  }
+  /* lamp */
+  .lamp{position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:2px; height:34px;
+    background:linear-gradient(var(--cream-dim),transparent)}
+  .lamp::after{content:""; position:absolute; top:32px; left:50%; transform:translateX(-50%);
+    width:60px; height:30px; border-radius:0 0 40px 40px / 0 0 26px 26px;
+    background:linear-gradient(var(--lamp),#caa15f);
+    box-shadow:0 24px 60px 18px rgba(232,168,106,.35)}
+
+  .catwrap{margin-top:30px; display:flex; justify-content:center}
+
+  .greet{margin:14px auto 0; min-height:30px; max-width:340px}
+  .greet .bubble{
+    display:inline-block; position:relative;
+    background:var(--paper); color:var(--ink);
+    font-family:"Klee One"; font-size:16px; line-height:1.7;
+    padding:13px 20px; border-radius:18px;
+    box-shadow:0 8px 22px rgba(0,0,0,.3);
+    animation:pop .5s cubic-bezier(.2,1.4,.5,1);
+  }
+  .greet .bubble::after{content:""; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    border:6px solid transparent; border-bottom-color:var(--paper)}
+  @keyframes pop{from{opacity:0; transform:scale(.8) translateY(6px)}to{opacity:1}}
+
+  /* drink */
+  .drink{margin-top:18px; min-height:0; transition:min-height .4s}
+  .drink.show{min-height:64px}
+  .drink .mug{display:inline-flex; flex-direction:column; align-items:center; gap:4px;
+    opacity:0; transform:translateY(10px); animation:serve .7s ease forwards}
+  @keyframes serve{to{opacity:1; transform:none}}
+  .drink .mug span{font-size:11px; color:var(--cream-dim); letter-spacing:.1em}
+  .steam{font-size:30px; filter:saturate(.8)}
+
+  /* ── card / placing a feeling ── */
+  .card{
+    margin-top:26px; background:rgba(0,0,0,.18);
+    border:1px solid rgba(232,168,106,.18); border-radius:var(--radius);
+    padding:22px 20px;
+  }
+  .card .ask{font-family:"Klee One"; font-size:16px; color:var(--cream); text-align:center; margin:0 0 4px}
+  .card .ask small{display:block; font-family:"Zen Maru Gothic"; font-size:12px; color:var(--cream-dim); margin-top:6px}
+
+  .moods{display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin:18px 0 4px}
+  .mood{
+    appearance:none; cursor:pointer; font-family:"Zen Maru Gothic"; font-size:13.5px; font-weight:500;
+    color:var(--cream); background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.14); padding:9px 15px; border-radius:30px;
+    transition:all .2s ease;
+  }
+  .mood:hover{border-color:var(--lamp-soft)}
+  .mood[aria-pressed="true"]{
+    background:linear-gradient(var(--lamp-soft),var(--lamp)); color:var(--ink);
+    border-color:transparent; font-weight:700; transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(232,168,106,.35);
+  }
+
+  textarea{
+    width:100%; margin-top:14px; resize:none; min-height:74px;
+    font-family:"Zen Maru Gothic"; font-size:14.5px; line-height:1.8; color:var(--ink);
+    background:var(--paper); border:none; border-radius:14px; padding:14px 16px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.12);
+  }
+  textarea::placeholder{color:#a99a82}
+  textarea:focus{outline:2px solid var(--lamp-soft); outline-offset:1px}
+
+  .place{
+    width:100%; margin-top:14px; cursor:pointer; appearance:none; border:none;
+    font-family:"Zen Maru Gothic"; font-weight:700; font-size:15.5px; color:var(--ink);
+    background:linear-gradient(170deg,var(--lamp-soft),var(--lamp));
+    padding:15px; border-radius:40px;
+    box-shadow:0 8px 22px rgba(232,168,106,.35), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:transform .2s, opacity .2s;
+  }
+  .place:active{transform:scale(.98)}
+  .place:disabled{opacity:.4; cursor:default}
+
+  .placed-note{
+    margin-top:8px; text-align:center; font-size:12px; color:var(--cream-dim); min-height:18px;
+  }
+
+  /* ── shelf (ことづて棚) ── */
+  #shelf{
+    display:none; position:fixed; inset:0; z-index:30;
+    background:rgba(15,11,9,.92); backdrop-filter:blur(4px);
+    animation:fade .35s ease;
+    overflow-y:auto;
+  }
+  .shelf-inner{max-width:540px; margin:0 auto; padding:26px 20px 60px}
+  .shelf-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+  .shelf-head h2{font-family:"Klee One"; font-size:20px; color:var(--lamp-soft); margin:0; letter-spacing:.08em}
+  .close-x{appearance:none; border:none; background:rgba(255,255,255,.08); color:var(--cream);
+    width:38px; height:38px; border-radius:50%; font-size:18px; cursor:pointer}
+  .shelf-sub{font-size:12.5px; color:var(--cream-dim); margin:0 0 20px; line-height:1.8}
+
+  .note{
+    position:relative; background:var(--paper); color:var(--ink);
+    border-radius:4px 14px 14px 4px; padding:16px 18px; margin-bottom:14px;
+    box-shadow:0 8px 20px rgba(0,0,0,.35);
+    border-left:4px solid var(--moss);
+    animation:pop .45s ease;
+  }
+  .note .meta{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+  .note .tag{font-size:11px; font-weight:700; color:#fff; background:var(--moss);
+    padding:2px 10px; border-radius:20px}
+  .note .date{font-size:11px; color:var(--ink-soft)}
+  .note .body{font-family:"Zen Maru Gothic"; font-size:14px; line-height:1.85; white-space:pre-wrap; word-break:break-word}
+  .note .reply{margin-top:10px; padding-top:10px; border-top:1px dashed #cdb79b;
+    font-family:"Klee One"; font-size:13.5px; color:var(--ink-soft); line-height:1.7}
+  .note .reply b{font-style:normal; color:var(--moss)}
+  .note .let-go{position:absolute; top:12px; right:12px; appearance:none; border:none;
+    background:transparent; color:var(--ink-soft); font-family:"Zen Maru Gothic";
+    font-size:11.5px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+  .note .let-go:hover{color:#c06b5a}
+
+  .empty{text-align:center; color:var(--cream-dim); padding:50px 20px; line-height:2}
+  .empty .e-cat{transform:scale(.5); margin:-30px auto -36px; opacity:.7}
+
+  .care{
+    margin-top:30px; text-align:center; font-size:11.5px; color:var(--cream-dim);
+    line-height:2; padding:18px; border-top:1px solid rgba(255,255,255,.08);
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:30px; transform:translateX(-50%) translateY(20px);
+    background:var(--wall-soft); color:var(--cream); border:1px solid rgba(232,168,106,.3);
+    padding:12px 22px; border-radius:30px; font-size:13px; opacity:0; pointer-events:none;
+    transition:all .35s ease; z-index:50; box-shadow:var(--shadow)}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  /* ── the cat ── */
+  .cat{width:170px; height:170px; cursor:pointer; user-select:none}
+  .cat .breathe{transform-origin:90px 150px; animation:breathe 4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+  .cat .ear-l{transform-origin:58px 70px}
+  .cat .ear-r{transform-origin:122px 70px}
+  .cat.twitch .ear-r{animation:twitch 4.5s ease-in-out infinite}
+  @keyframes twitch{0%,92%,100%{transform:rotate(0)}94%{transform:rotate(-7deg)}97%{transform:rotate(3deg)}}
+  .cat .eye{transform-origin:center; animation:blink 5.5s infinite}
+  @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%,98%{transform:scaleY(.1)}}
+  .cat .tail{transform-origin:138px 150px; animation:tail 5s ease-in-out infinite}
+  @keyframes tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+  .cat.tilt .head{transform:rotate(-6deg); transform-origin:90px 110px; transition:transform .5s ease}
+  .cat .head{transition:transform .5s ease}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001s !important; animation-iteration-count:1 !important}
+    .dust{display:none}
+  }
+  :focus-visible{outline:2px solid var(--lamp-soft); outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="room"></div>
+<div class="dust" id="dust"></div>
+
+<div class="wrap">
+
+  <!-- ════ DOOR ════ -->
+  <section id="door">
+    <div class="sign">
+      <small>ちいさな珈琲店</small>
+      <h1 class="klee">とまり木</h1>
+      <div class="en">T O M A R I G I</div>
+    </div>
+
+    <div class="door-cat" id="doorCat"></div>
+
+    <p class="knock klee">つかれた羽を、すこし休めにきませんか。<br>ぜんぶ話さなくて、いいですから。</p>
+
+    <button class="enter" id="enterBtn">そっと扉をあける</button>
+    <p class="bell">― ちりん ―</p>
+  </section>
+
+  <!-- ════ CAFÉ ════ -->
+  <section id="cafe">
+    <div class="topbar">
+      <span class="name klee">とまり木</span>
+      <button class="shelf-btn" id="openShelf">
+        🗂 ことづて棚 <span class="badge" id="shelfCount" style="display:none">0</span>
+      </button>
+    </div>
+
+    <div class="counter">
+      <div class="lamp"></div>
+      <div class="catwrap"><div id="mainCat"></div></div>
+      <div class="greet"><div class="bubble klee" id="greetText">…</div></div>
+      <div class="drink" id="drink"></div>
+    </div>
+
+    <div class="card">
+      <p class="ask klee">きょうは、どんな気持ち？
+        <small>ひとつ選んでも、書いても、両方でも。ぜんぶじゃなくていいよ。</small>
+      </p>
+
+      <div class="moods" id="moods">
+        <button class="mood" data-mood="しんどい" aria-pressed="false">しんどい</button>
+        <button class="mood" data-mood="もやもや" aria-pressed="false">もやもや</button>
+        <button class="mood" data-mood="つかれた" aria-pressed="false">つかれた</button>
+        <button class="mood" data-mood="さみしい" aria-pressed="false">さみしい</button>
+        <button class="mood" data-mood="ほっとした" aria-pressed="false">ほっとした</button>
+        <button class="mood" data-mood="なんでもない" aria-pressed="false">なんでもない</button>
+      </div>
+
+      <textarea id="freeText" rows="3" placeholder="ここに、そっと置いていけます。だれにも見せません。"></textarea>
+
+      <button class="place" id="placeBtn" disabled>カウンターに そっと置く</button>
+      <p class="placed-note" id="placedNote"></p>
+    </div>
+  </section>
+</div>
+
+<!-- ════ SHELF ════ -->
+<div id="shelf">
+  <div class="shelf-inner">
+    <div class="shelf-head">
+      <h2 class="klee">ことづて棚</h2>
+      <button class="close-x" id="closeShelf" aria-label="とじる">×</button>
+    </div>
+    <p class="shelf-sub">あなたが ここに置いていった気持ち。見返してもいいし、もう手放してもいい。<br>すべて この端末の中だけに残っています。</p>
+    <div id="noteList"></div>
+    <p class="care">
+      ひとりで抱えきれないと感じたら、信頼できる人や相談窓口にも、すこしだけ。<br>
+      ミミは いつでもここにいるけれど、あなたのそばの人にも、頼っていいんだよ。
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ───────── cat SVG ───────── */
+function catSVG(){
+  return `
+  <svg class="cat twitch" viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg" aria-label="白い猫のミミ">
+    <ellipse cx="90" cy="178" rx="46" ry="8" fill="#000" opacity=".28"/>
+    <g class="breathe">
+      <!-- tail -->
+      <path class="tail" d="M130 150 q34 6 30 -28 q-2 -16 -14 -16 q10 4 8 18 q-2 18 -28 14 Z" fill="var(--cat-body)" stroke="var(--cat-shade)" stroke-width="1.5"/>
+      <!-- body -->
+      <path d="M48 150 q-6 -54 42 -54 q48 0 42 54 Z" fill="var(--cat-body)" stroke="var(--cat-shade)" stroke-width="1.5"/>
+      <!-- paws -->
+      <ellipse cx="72" cy="150" rx="13" ry="9" fill="var(--cat-body)" stroke="var(--cat-shade)" stroke-width="1.2"/>
+      <ellipse cx="108" cy="150" rx="13" ry="9" fill="var(--cat-body)" stroke="var(--cat-shade)" stroke-width="1.2"/>
+      <!-- bandana -->
+      <path d="M64 104 q26 16 52 0 l-4 12 q-22 12 -44 0 Z" fill="var(--moss)" opacity=".95"/>
+      <g class="head">
+        <!-- ears (grey, rounded) -->
+        <path class="ear-l" d="M56 74 Q41 71 44 47 Q45 36 56 43 Q77 55 80 64 Q82 71 69 73 Q62 75 56 74 Z" fill="var(--cat-ear)"/>
+        <path class="ear-r" d="M124 74 Q139 71 136 47 Q135 36 124 43 Q103 55 100 64 Q98 71 111 73 Q118 75 124 74 Z" fill="var(--cat-ear)"/>
+        <path d="M58 70 Q49 67 51 50 Q52 43 59 48 Q72 57 75 63 Q76 67 67 69 Q62 70 58 70 Z" fill="#f3d9d0"/>
+        <path d="M122 70 Q131 67 129 50 Q128 43 121 48 Q108 57 105 63 Q104 67 113 69 Q118 70 122 70 Z" fill="#f3d9d0"/>
+        <!-- face -->
+        <ellipse cx="90" cy="84" rx="44" ry="40" fill="var(--cat-body)" stroke="var(--cat-shade)" stroke-width="1.5"/>
+        <!-- eyes -->
+        <ellipse class="eye" cx="74" cy="84" rx="4.6" ry="6" fill="#3b2f27"/>
+        <ellipse class="eye" cx="106" cy="84" rx="4.6" ry="6" fill="#3b2f27"/>
+        <circle cx="75.6" cy="82" r="1.4" fill="#fff"/>
+        <circle cx="107.6" cy="82" r="1.4" fill="#fff"/>
+        <!-- blush -->
+        <ellipse cx="64" cy="96" rx="8" ry="5" fill="#f3b9ab" opacity=".55"/>
+        <ellipse cx="116" cy="96" rx="8" ry="5" fill="#f3b9ab" opacity=".55"/>
+        <!-- nose + mouth -->
+        <path d="M88 92 h4 l-2 2.4 Z" fill="#c98a78"/>
+        <path d="M90 94.4 q-4 5 -9 2 M90 94.4 q4 5 9 2" fill="none" stroke="#3b2f27" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- whiskers -->
+        <g stroke="#d8cdbb" stroke-width="1.3" stroke-linecap="round" opacity=".8">
+          <path d="M52 88 q-14 -1 -22 -5"/><path d="M52 94 q-14 3 -22 3"/>
+          <path d="M128 88 q14 -1 22 -5"/><path d="M128 94 q14 3 22 3"/>
+        </g>
+      </g>
+    </g>
+  </svg>`;
+}
+document.getElementById("doorCat").innerHTML = catSVG();
+document.getElementById("mainCat").innerHTML = catSVG();
+
+/* ───────── dust motes ───────── */
+(function(){
+  const d = document.getElementById("dust");
+  for(let i=0;i<14;i++){
+    const s = document.createElement("i");
+    s.style.left = Math.random()*100 + "%";
+    s.style.animationDuration = (9+Math.random()*10) + "s";
+    s.style.animationDelay = (-Math.random()*16) + "s";
+    s.style.transform = `scale(${.6+Math.random()})`;
+    d.appendChild(s);
+  }
+})();
+
+/* ───────── storage ───────── */
+const KEY = "tomarigi.notes.v1";
+const NAMEKEY = "tomarigi.catname.v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ return []; } }
+function save(n){ try{ localStorage.setItem(KEY, JSON.stringify(n)); }catch(e){} }
+let notes = load();
+const catName = (function(){ try{ return localStorage.getItem(NAMEKEY)||"ミミ"; }catch(e){ return "ミミ"; } })();
+
+/* ───────── greetings by time ───────── */
+function greeting(){
+  const h = new Date().getHours();
+  let pool;
+  if(h>=5 && h<11)  pool=["おはよう。…よく、来たね。","おはよう。きょうも、ここにいるよ。","おはよう。あさの一杯、淹れようか。"];
+  else if(h>=11 && h<17) pool=["いらっしゃい。すきな席へどうぞ。","おかえり。ひとやすみしていきな。","こんにちは。ゆっくりしていってね。"];
+  else if(h>=17 && h<23) pool=["おかえり。きょうも、おつかれさま。","いらっしゃい。よる、来てくれてうれしい。","おかえり。あたたかいの、すぐ淹れるね。"];
+  else pool=["こんな時間に、ようこそ。","ねむれない夜も、ここにいていいよ。","おそくまで、おつかれさま。そっとどうぞ。"];
+  return pool[Math.random()*pool.length|0];
+}
+
+/* ───────── cat replies by mood ───────── */
+const REPLIES = {
+  "しんどい":["そっか。…しんどかったね。ここでは、がんばらなくていいよ。",
+            "うん。よく、ここまで来たね。すこし座っていきな。",
+            "むりに元気にならなくていい。あったかいの、置いておくね。"],
+  "もやもや":["言葉にならないの、そのままでいいよ。",
+            "もやもや、ここに置いていきな。持って帰らなくていい。",
+            "すぐ晴れなくても、だいじょうぶ。待つよ。"],
+  "つかれた":["おつかれさま。ほんとうに、よくやってる。",
+            "きょうはもう、なにもしなくていい時間だよ。",
+            "肩のちから、すこしだけ抜いてね。"],
+  "さみしい":["さみしいね。…でも、いまは ひとりじゃないよ。",
+            "ここにいるよ。となりに、座ってる。",
+            "その気持ち、ちゃんと受け取ったよ。"],
+  "ほっとした":["よかった。その顔、すきだよ。",
+            "いい時間だったみたいだね。聞けてうれしい。",
+            "ほっとできるの、大事にしてね。"],
+  "なんでもない":["なんでもない日も、来てくれてうれしいよ。",
+            "ただ座っていくだけでも、いいんだよ。",
+            "おかえり。きょうも、ここにいるね。"]
+};
+const DRINKS = [["ホットミルク","🥛"],["カモミールティー","🍵"],["ほうじ茶ラテ","🍵"],["ココア","☕"],["白湯","🫖"],["カフェオレ","☕"],["はちみつレモン","🍯"]];
+
+function pick(a){ return a[Math.random()*a.length|0]; }
+
+/* ───────── boot café ───────── */
+function startCafe(){
+  document.getElementById("door").style.display="none";
+  document.getElementById("cafe").style.display="block";
+  document.getElementById("greetText").textContent = greeting();
+  refreshBadge();
+  window.scrollTo(0,0);
+}
+document.getElementById("enterBtn").addEventListener("click", startCafe);
+
+/* tilt head when door cat tapped */
+[ "doorCat","mainCat" ].forEach(id=>{
+  document.getElementById(id).addEventListener("click",e=>{
+    const c = e.currentTarget.querySelector(".cat");
+    if(!c) return;
+    c.classList.add("tilt");
+    setTimeout(()=>c.classList.remove("tilt"),900);
+  });
+});
+
+/* ───────── mood selection ───────── */
+let chosenMood = null;
+const moodsEl = document.getElementById("moods");
+const placeBtn = document.getElementById("placeBtn");
+const freeText = document.getElementById("freeText");
+
+function syncPlace(){
+  placeBtn.disabled = !(chosenMood || freeText.value.trim());
+}
+moodsEl.addEventListener("click", e=>{
+  const b = e.target.closest(".mood"); if(!b) return;
+  if(chosenMood === b.dataset.mood){
+    chosenMood=null; b.setAttribute("aria-pressed","false");
+  } else {
+    chosenMood = b.dataset.mood;
+    moodsEl.querySelectorAll(".mood").forEach(m=>m.setAttribute("aria-pressed", m===b ? "true":"false"));
+  }
+  syncPlace();
+});
+freeText.addEventListener("input", syncPlace);
+
+/* ───────── place a feeling ───────── */
+const greetText = document.getElementById("greetText");
+const drinkEl = document.getElementById("drink");
+const placedNote = document.getElementById("placedNote");
+const mainCatEl = document.getElementById("mainCat");
+
+placeBtn.addEventListener("click", ()=>{
+  const mood = chosenMood;
+  const text = freeText.value.trim();
+  if(!mood && !text) return;
+
+  const replyPool = mood ? REPLIES[mood] : REPLIES["なんでもない"];
+  let reply = pick(replyPool);
+  if(text && Math.random()<0.6) reply = "話してくれて、ありがとう。" + reply;
+
+  // cat reacts
+  const c = mainCatEl.querySelector(".cat");
+  c.classList.add("tilt"); setTimeout(()=>c.classList.remove("tilt"),1000);
+  greetText.textContent = reply;
+  // re-trigger bubble animation
+  const bubble = document.querySelector(".greet .bubble");
+  bubble.style.animation="none"; void bubble.offsetWidth; bubble.style.animation="";
+
+  // serve a drink
+  const [dn,de] = pick(DRINKS);
+  drinkEl.classList.add("show");
+  drinkEl.innerHTML = `<div class="mug"><div class="steam">${de}</div><span>${dn}、どうぞ。</span></div>`;
+
+  // save note
+  notes.unshift({ id:Date.now(), mood: mood||"", text, reply, date:new Date().toISOString() });
+  save(notes); refreshBadge();
+
+  // reset inputs
+  chosenMood=null;
+  moodsEl.querySelectorAll(".mood").forEach(m=>m.setAttribute("aria-pressed","false"));
+  freeText.value="";
+  placeBtn.disabled=true;
+  placedNote.textContent = "そっと、棚に しまっておいたよ。";
+  setTimeout(()=>{ placedNote.textContent=""; }, 4000);
+});
+
+/* ───────── shelf ───────── */
+const shelf = document.getElementById("shelf");
+const noteList = document.getElementById("noteList");
+const shelfCount = document.getElementById("shelfCount");
+
+function refreshBadge(){
+  if(notes.length){ shelfCount.style.display="inline-flex"; shelfCount.textContent = notes.length>99?"99+":notes.length; }
+  else shelfCount.style.display="none";
+}
+function fmt(iso){
+  const d = new Date(iso);
+  const w = ["日","月","火","水","木","金","土"][d.getDay()];
+  return `${d.getMonth()+1}月${d.getDate()}日(${w}) ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+function renderShelf(){
+  if(!notes.length){
+    noteList.innerHTML = `<div class="empty"><div class="e-cat">${catSVG()}</div>まだ、なにも置かれていません。<br>気がむいたら、そっとどうぞ。</div>`;
+    return;
+  }
+  noteList.innerHTML = notes.map(n=>`
+    <div class="note" data-id="${n.id}">
+      <button class="let-go" data-id="${n.id}">そっと手放す</button>
+      <div class="meta">
+        ${n.mood?`<span class="tag">${n.mood}</span>`:""}
+        <span class="date">${fmt(n.date)}</span>
+      </div>
+      ${n.text?`<div class="body">${escapeHtml(n.text)}</div>`:`<div class="body" style="opacity:.55">（気持ちだけ、置いていった日）</div>`}
+      <div class="reply"><b>${escapeHtml(catName)}：</b>${escapeHtml(n.reply)}</div>
+    </div>`).join("");
+}
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+document.getElementById("openShelf").addEventListener("click", ()=>{
+  renderShelf(); shelf.style.display="block"; document.body.style.overflow="hidden";
+});
+document.getElementById("closeShelf").addEventListener("click", ()=>{
+  shelf.style.display="none"; document.body.style.overflow="";
+});
+noteList.addEventListener("click", e=>{
+  const b = e.target.closest(".let-go"); if(!b) return;
+  const id = Number(b.dataset.id);
+  const card = b.closest(".note");
+  card.style.transition="all .4s ease"; card.style.opacity="0"; card.style.transform="translateX(40px)";
+  setTimeout(()=>{
+    notes = notes.filter(n=>n.id!==id); save(notes); refreshBadge(); renderShelf();
+    showToast("手放しました。おつかれさま。");
+  }, 380);
+});
+
+/* ───────── toast ───────── */
+let toastT;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+/* rename cat: long-press / double-click the café name */
+document.querySelector("#cafe .name")?.addEventListener("dblclick", ()=>{
+  const nn = prompt("この子の名前を つけてあげてください", catName);
+  if(nn && nn.trim()){ try{ localStorage.setItem(NAMEKEY, nn.trim()); }catch(e){} location.reload(); }
+});
+
+refreshBadge();
+</script>
+</body>
+</html>
